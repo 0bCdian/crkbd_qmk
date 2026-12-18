@@ -30,6 +30,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // #define SPLIT_USB_DETECT
 // KVMs can take longer than SPLIT_USB_TIMEOUT to connect, leaving both halves as slave
 #define SPLIT_WATCHDOG_ENABLE
+// Re-detect the OS when a KVM switches hosts without cutting power
+#define OS_DETECTION_KEYBOARD_RESET
+// macOS can trigger late re-detections; keep the first stable result until the next reset
+#define OS_DETECTION_SINGLE_REPORT
 #define OLED_TIMEOUT 50000
 #define OLED_BRIGHTNESS 80
 #define TAPPING_TERM_PER_KEY
