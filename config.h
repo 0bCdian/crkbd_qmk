@@ -26,23 +26,31 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define TAPPING_TERM 250
 #define PERMISSIVE_HOLD
 #define QUICK_TAP_TERM 80
-#define SPLIT_WPM_ENABLE
+//#define SPLIT_WPM_ENABLE
+// #define SPLIT_USB_DETECT
+// KVMs can take longer than SPLIT_USB_TIMEOUT to connect, leaving both halves as slave
+#define SPLIT_WATCHDOG_ENABLE
+// Re-detect the OS when a KVM switches hosts without cutting power
+#define OS_DETECTION_KEYBOARD_RESET
+// macOS can trigger late re-detections; keep the first stable result until the next reset
+#define OS_DETECTION_SINGLE_REPORT
 #define OLED_TIMEOUT 50000
 #define OLED_BRIGHTNESS 80
 #define TAPPING_TERM_PER_KEY
 #define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
+#define CAPS_WORD_INVERT_ON_SHIFT
 // Holding Shift while Caps Word is active inverts the shift state.
 #ifdef RGBLIGHT_ENABLE
-    #undef  RGBLIGHT_EFFECT_BREATHING
-    #undef  RGBLIGHT_EFFECT_RAINBOW_MOOD
+    #define RGBLIGHT_EFFECT_BREATHING
+    #define RGBLIGHT_EFFECT_RAINBOW_MOOD
     #define  RGBLIGHT_EFFECT_RAINBOW_SWIRL
-    #undef  RGBLIGHT_EFFECT_SNAKE
-    #undef  RGBLIGHT_EFFECT_KNIGHT
-    #undef  RGBLIGHT_EFFECT_CHRISTMAS
-    #undef  RGBLIGHT_EFFECT_STATIC_GRADIENT
+    #define RGBLIGHT_EFFECT_SNAKE
+    #define RGBLIGHT_EFFECT_KNIGHT
+    #define RGBLIGHT_EFFECT_CHRISTMAS
+    #define RGBLIGHT_EFFECT_STATIC_GRADIENT
     #undef  RGBLIGHT_EFFECT_RGB_TEST
-    #undef  RGBLIGHT_EFFECT_ALTERNATING
-    #undef  RGBLIGHT_EFFECT_TWINKLE
+    #define RGBLIGHT_EFFECT_ALTERNATING
+    #define RGBLIGHT_EFFECT_TWINKLE
     #define RGBLIGHT_LIMIT_VAL 120
     #define RGBLIGHT_HUE_STEP 10
     #define RGBLIGHT_SPLIT

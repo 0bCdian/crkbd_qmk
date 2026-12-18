@@ -1,4 +1,5 @@
 #include QMK_KEYBOARD_H
+#include "animation.h"
 #if __has_include("keymap.h")
     #include "keymap.h"
 #endif
@@ -137,6 +138,10 @@ tap_dance_action_t tap_dance_actions[] = {
 #define ALT_L LALT_T(KC_L)
 #define GUI_SCLN LGUI_T(KC_SCLN)
 
+enum custom_keycodes {
+    MAC_TOG = SAFE_RANGE,  // flip macOS mode by hand if OS detection guesses wrong
+};
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //        ┌────────────┬───────┬───────┬───────────────┬───────┬─────────────┐   ┌─────┬─────────────┬─────────────┬──────────┬──────────┬──────────┐
 //        │ LT(2, esc) │   q   │   w   │       e       │   r   │      t      │   │  y  │      u      │      i      │    o     │    p     │   bspc   │
@@ -157,7 +162,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //        ┌───────┬───┬───┬─────┬───┬───┐   ┌─────────┬─────────┬─────────┬─────────┬─────────┬──────┐
 //        │ TO(0) │ # │ @ │  {  │ } │ % │   │ LCTL(c) │ LCTL(v) │ LCTL(x) │ LCTL(x) │ LCTL(z) │ bspc │
 //        ├───────┼───┼───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┼─────────┼──────┤
-//        │  tab  │ ! │ & │  (  │ ) │ = │   │ CW_TOGG │  lsft   │  lctl   │  lalt   │    ;    │  '   │
+//        │  tab  │ ! │ & │  (  │ ) │ = │   │  caps   │  lsft   │  lctl   │  lalt   │    ;    │  '   │
 //        ├───────┼───┼───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┼─────────┼──────┤
 //        │  no   │ ^ │ $ │  [  │ ] │ \ │   │ RCS(c)  │ RCS(v)  │ RCS(x)  │ RCS(x)  │ LCTL(z) │      │
 //        └───────┴───┴───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┴─────────┴──────┘
@@ -165,7 +170,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //                        └─────┴───┴───┘   └─────────┴─────────┴─────────┘
 [1] = LAYOUT_split_3x6_3(
       TO(0)  , KC_HASH , KC_AT   , KC_LCBR , KC_RCBR , KC_PERC      ,     LCTL(KC_C) , LCTL(KC_V) , LCTL(KC_X) , LCTL(KC_X) , LCTL(KC_Z) , KC_BSPC,
-      KC_TAB , KC_EXLM , KC_AMPR , KC_LPRN , KC_RPRN , KC_EQUAL     ,     CW_TOGG    , KC_LSFT    , KC_LCTL    , KC_LALT    , KC_SCLN    , KC_QUOT,
+      KC_TAB , KC_EXLM , KC_AMPR , KC_LPRN , KC_RPRN , KC_EQUAL     ,     KC_CAPS    , KC_LSFT    , KC_LCTL    , KC_LALT    , KC_SCLN    , KC_QUOT,
       KC_NO  , KC_CIRC , KC_DLR  , KC_LBRC , KC_RBRC , KC_BACKSLASH ,     RCS(KC_C)  , RCS(KC_V)  , RCS(KC_X)  , RCS(KC_X)  , LCTL(KC_Z) , KC_TRNS,
                                    KC_TRNS , KC_PIPE , KC_MINS      ,     KC_TRNS    , TO(0)      , KC_TRNS
 ),
@@ -203,18 +208,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 //        ┌───────┬─────┬────┬─────┬─────┬────────┐   ┌─────┬──────┬──────┬──────┬──────┬─────┐
-//        │ TO(0) │ f13 │ f7 │ f8  │ f9  │  pscr  │   │ no  │  no  │  no  │  no  │  no  │ del │
+//        │ TO(0) │light│ f7 │ f8  │ f9  │  pscr  │   │ no  │  no  │  no  │  no  │  no  │ del │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
-//        │  no   │ f13 │ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
+//        │  no   │mode+│ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
-//        │ TO(0) │ f11 │ f1 │ f2  │ f3  │ LSG(e) │   │ no  │  no  │  no  │  no  │  no  │ no  │
+//        │ TO(0) │ f11 │ f1 │ f2  │ f3  │ LSG(e) │   │ no  │MACTOG│  no  │  no  │  no  │ no  │
 //        └───────┴─────┴────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┴──────┴─────┘
 //                           │     │ f10 │        │   │     │      │      │
 //                           └─────┴─────┴────────┘   └─────┴──────┴──────┘
 [4] = LAYOUT_split_3x6_3(
-      TO(0) , KC_F13 , KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
-      KC_NO , KC_F13 , KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
-      TO(0) , KC_F11 , KC_F1 , KC_F2   , KC_F3  , LSG(KC_E) ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO ,
+      TO(0) , UG_TOGG, KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
+      KC_NO , UG_NEXT, KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
+      TO(0) , KC_F11 , KC_F1 , KC_F2   , KC_F3  , LSG(KC_E) ,     KC_NO   , MAC_TOG , KC_NO   , KC_NO   , KC_NO   , KC_NO ,
                                KC_TRNS , KC_F10 , KC_TRNS   ,     KC_TRNS , KC_TRNS , KC_TRNS
 ),
 
@@ -254,13 +259,120 @@ static bool process_tap_or_long_press_key(
   return true;  // Continue default handling.
 }
 
+bool caps_word_press_user(uint16_t keycode) {
+    switch (keycode) {
+        // Keycodes that continue Caps Word, with shift applied.
+        case KC_A ... KC_Z:
+        case KC_MINS:
+            add_weak_mods(MOD_BIT(KC_LSFT));  // Apply shift to next key.
+            return true;
+
+        // Keycodes that continue Caps Word, without shifting.
+        case KC_1 ... KC_0:
+        case KC_BSPC:
+        case KC_DEL:
+        case KC_UNDS:
+            return true;
+
+        default:
+            return false;  // Deactivate Caps Word.
+    }
+}
+
+/* macOS MODE START */
+// The layout stays the Linux one; on macOS only the modifiers are translated:
+//   left Super (pinky holds, hypr layer) -> Cmd+Option, the AeroSpace modifier
+//   left Alt   (ring holds)              -> Cmd, for app shortcuts
+//   Ctrl, Shift and right Alt (AltGr, accents) are untouched.
+static bool mac_mode     = false;
+static bool mac_override = false;  // set by MAC_TOG so detection can't flip it back
+
+bool process_detected_host_os_user(os_variant_t os) {
+    if (!mac_override) {
+        mac_mode = (os == OS_MACOS || os == OS_IOS);
+    }
+    return true;
+}
+
+// Overrides QMK's weak magic hook, which every mod-tap, one-shot mod and
+// LGUI(kc)-style key passes through. Mods are 5-bit packed; bit 4 marks
+// right-hand mods, which are left alone.
+uint8_t mod_config(uint8_t mod) {
+    if (!mac_mode || (mod & 0x10)) {
+        return mod;
+    }
+    uint8_t out = mod & ~(MOD_LALT | MOD_LGUI);
+    if (mod & MOD_LGUI) out |= MOD_LGUI | MOD_LALT;
+    if (mod & MOD_LALT) out |= MOD_LGUI;
+    return out;
+}
+
+// register_code16 bypasses mod_config, so `mac` goes out exactly as written.
+static bool send_mac(uint16_t mac, keyrecord_t* record) {
+    if (record->event.pressed) {
+        register_code16(mac);
+    } else {
+        unregister_code16(mac);
+    }
+    return false;
+}
+/* macOS MODE END */
+
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     switch(keycode){
         case DOT_EXLM:
             return process_tap_or_long_press_key(record,KC_EXLM);
         case COMM_PIPE:
             return process_tap_or_long_press_key(record,KC_PIPE);
+        case MAC_TOG:
+            if (record->event.pressed) {
+                mac_override = true;
+                mac_mode     = !mac_mode;
+            }
+            return false;
     };
+
+    if (!mac_mode) {
+        return true;
+    }
+
+    switch (keycode) {
+        // Standalone modifiers bypass mod_config, so translate them here too.
+        case KC_LGUI:
+            if (record->event.pressed) {
+                register_mods(MOD_BIT(KC_LGUI) | MOD_BIT(KC_LALT));
+            } else {
+                unregister_mods(MOD_BIT(KC_LGUI) | MOD_BIT(KC_LALT));
+            }
+            return false;
+        case KC_LALT:
+            return send_mac(KC_LGUI, record);
+        // Sym layer: Linux copy/paste (Ctrl and terminal Ctrl+Shift) -> Cmd.
+        case LCTL(KC_C):
+        case RCS(KC_C):
+            return send_mac(G(KC_C), record);
+        case LCTL(KC_V):
+        case RCS(KC_V):
+            return send_mac(G(KC_V), record);
+        case LCTL(KC_X):
+        case RCS(KC_X):
+            return send_mac(G(KC_X), record);
+        case LCTL(KC_Z):
+            return send_mac(G(KC_Z), record);
+        // Nav layer: macOS Home/End scroll the document instead of moving the caret.
+        case KC_HOME:
+            return send_mac(G(KC_LEFT), record);
+        case KC_END:
+            return send_mac(G(KC_RGHT), record);
+        // Hypr layer launcher -> Spotlight.
+        case LGUI(KC_SPC):
+            return send_mac(G(KC_SPC), record);
+        // Fn layer: capture menu -> screenshot toolbar, emoji picker -> macOS picker.
+        case KC_PSCR:
+            return send_mac(G(S(KC_5)), record);
+        case LSG(KC_E):
+            return send_mac(C(G(KC_SPC)), record);
+    }
 
   return true;
 };
@@ -301,7 +413,7 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         // Immediately select the hold action when another key is tapped.
         case LSFT_T(KC_F):
-        case RSFT_T(SFT_J):
+        case RSFT_T(KC_J):
             return true;
         // Do not select the hold action when another key is tapped.
         default:
@@ -319,7 +431,7 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 
 /* advanced settings */
 #    define ANIM_FRAME_DURATION 200  // how long each frame lasts in ms
-#    define ANIM_SIZE           96   // number of bytes in array. If you change sprites, minimize for adequate firmware size. max is 1024
+#    // ANIM_SIZE is defined in animation.h
 
 /* timers */
 uint32_t anim_timer = 0;
@@ -492,6 +604,7 @@ static void print_logo_narrow(void) {
     oled_set_cursor(0, 1);
     oled_write(" wpm", false);
 };
+
 // OLED update logic
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
     if (is_keyboard_master()) {
@@ -513,6 +626,8 @@ bool oled_task_user(void) {
         oled_write_ln("LAYER", false);
         oled_set_cursor(0, 6);
         oled_write_ln(get_layer_name(), false);
+        oled_set_cursor(0, 8);
+        oled_write_P(mac_mode ? PSTR("MAC") : PSTR("LNX"), false);
         render_luna(0, 13);
     }else{
         render_logo();  // Renders a static logo
