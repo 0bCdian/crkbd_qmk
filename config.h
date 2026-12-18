@@ -34,8 +34,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define OS_DETECTION_KEYBOARD_RESET
 // macOS can trigger late re-detections; keep the first stable result until the next reset
 #define OS_DETECTION_SINGLE_REPORT
-#define OLED_TIMEOUT 50000
-#define OLED_BRIGHTNESS 80
+// LEDs and OLEDs turn off after this long without a key press (ms)
+#define IDLE_TIMEOUT 60000
+#define OLED_TIMEOUT IDLE_TIMEOUT
+#define OLED_BRIGHTNESS 40
 #define TAPPING_TERM_PER_KEY
 #define BOTH_SHIFTS_TURNS_ON_CAPS_WORD
 #define CAPS_WORD_INVERT_ON_SHIFT
@@ -67,7 +69,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #   define SPLIT_LED_STATE_ENABLE
 #   define SPLIT_MODS_ENABLE
 #   define SPLIT_OLED_ENABLE
-#    undef OLED_TIMEOUT
 #   define OLED_KEY_TIMEOUT 30000
 #   define KEY_LOG_ENABLE
 #endif
