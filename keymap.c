@@ -140,6 +140,7 @@ tap_dance_action_t tap_dance_actions[] = {
 
 enum custom_keycodes {
     MAC_TOG = SAFE_RANGE,  // flip macOS mode by hand if OS detection guesses wrong
+    RGB_COLR,              // next light color
 };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -208,17 +209,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 //        ┌───────┬─────┬────┬─────┬─────┬────────┐   ┌─────┬──────┬──────┬──────┬──────┬─────┐
-//        │ TO(0) │light│ f7 │ f8  │ f9  │  pscr  │   │ no  │  no  │  no  │  no  │  no  │ del │
+//        │ TO(0) │light│ f7 │ f8  │ f9  │  pscr  │   │mode+│  no  │  no  │  no  │  no  │ del │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
-//        │  no   │mode+│ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
+//        │ color │ f12 │ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
 //        │ TO(0) │ f11 │ f1 │ f2  │ f3  │ LSG(e) │   │ no  │MACTOG│  no  │  no  │  no  │ no  │
 //        └───────┴─────┴────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┴──────┴─────┘
 //                           │     │ f10 │        │   │     │      │      │
 //                           └─────┴─────┴────────┘   └─────┴──────┴──────┘
 [4] = LAYOUT_split_3x6_3(
-      TO(0) , UG_TOGG, KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
-      KC_NO , UG_NEXT, KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
+      TO(0) , UG_TOGG, KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     UG_NEXT , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
+      RGB_COLR, KC_F12, KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
       TO(0) , KC_F11 , KC_F1 , KC_F2   , KC_F3  , LSG(KC_E) ,     KC_NO   , MAC_TOG , KC_NO   , KC_NO   , KC_NO   , KC_NO ,
                                KC_TRNS , KC_F10 , KC_TRNS   ,     KC_TRNS , KC_TRNS , KC_TRNS
 ),
@@ -324,6 +325,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             return process_tap_or_long_press_key(record,KC_EXLM);
         case COMM_PIPE:
             return process_tap_or_long_press_key(record,KC_PIPE);
+        case RGB_COLR:
+            // white -> 8 hues -> white; plain UG_HUEU does nothing visible on white
+            if (record->event.pressed) {
+                uint8_t hue = rgblight_get_sat() ? rgblight_get_hue() + 32 : 0;
+                bool    wrapped = rgblight_get_sat() && hue < 32;
+                rgblight_sethsv(wrapped ? 0 : hue, wrapped ? 0 : 255, rgblight_get_val());
+            }
+            return false;
         case MAC_TOG:
             if (record->event.pressed) {
                 mac_override = true;
