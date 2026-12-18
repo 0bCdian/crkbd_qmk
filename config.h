@@ -37,16 +37,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define CAPS_WORD_INVERT_ON_SHIFT
 // Holding Shift while Caps Word is active inverts the shift state.
 #ifdef RGBLIGHT_ENABLE
-    #undef  RGBLIGHT_EFFECT_BREATHING
-    #undef  RGBLIGHT_EFFECT_RAINBOW_MOOD
+    #define RGBLIGHT_EFFECT_BREATHING
+    #define RGBLIGHT_EFFECT_RAINBOW_MOOD
     #define  RGBLIGHT_EFFECT_RAINBOW_SWIRL
-    #undef  RGBLIGHT_EFFECT_SNAKE
-    #undef  RGBLIGHT_EFFECT_KNIGHT
-    #undef  RGBLIGHT_EFFECT_CHRISTMAS
-    #undef  RGBLIGHT_EFFECT_STATIC_GRADIENT
+    #define RGBLIGHT_EFFECT_SNAKE
+    #define RGBLIGHT_EFFECT_KNIGHT
+    #define RGBLIGHT_EFFECT_CHRISTMAS
+    #define RGBLIGHT_EFFECT_STATIC_GRADIENT
     #undef  RGBLIGHT_EFFECT_RGB_TEST
-    #undef  RGBLIGHT_EFFECT_ALTERNATING
-    #undef  RGBLIGHT_EFFECT_TWINKLE
+    #define RGBLIGHT_EFFECT_ALTERNATING
+    #define RGBLIGHT_EFFECT_TWINKLE
     #define RGBLIGHT_LIMIT_VAL 120
     #define RGBLIGHT_HUE_STEP 10
     #define RGBLIGHT_SPLIT

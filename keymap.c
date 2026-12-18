@@ -208,17 +208,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 //        ┌───────┬─────┬────┬─────┬─────┬────────┐   ┌─────┬──────┬──────┬──────┬──────┬─────┐
-//        │ TO(0) │ f13 │ f7 │ f8  │ f9  │  pscr  │   │ no  │  no  │  no  │  no  │  no  │ del │
+//        │ TO(0) │light│ f7 │ f8  │ f9  │  pscr  │   │ no  │  no  │  no  │  no  │  no  │ del │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
-//        │  no   │ f13 │ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
+//        │  no   │mode+│ f4 │ f5  │ f6  │  ins   │   │ no  │ lsft │ lctl │ ralt │ lgui │ no  │
 //        ├───────┼─────┼────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┼──────┼─────┤
 //        │ TO(0) │ f11 │ f1 │ f2  │ f3  │ LSG(e) │   │ no  │MACTOG│  no  │  no  │  no  │ no  │
 //        └───────┴─────┴────┼─────┼─────┼────────┤   ├─────┼──────┼──────┼──────┴──────┴─────┘
 //                           │     │ f10 │        │   │     │      │      │
 //                           └─────┴─────┴────────┘   └─────┴──────┴──────┘
 [4] = LAYOUT_split_3x6_3(
-      TO(0) , KC_F13 , KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
-      KC_NO , KC_F13 , KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
+      TO(0) , UG_TOGG, KC_F7 , KC_F8   , KC_F9  , KC_PSCR   ,     KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_NO   , KC_DEL,
+      KC_NO , UG_NEXT, KC_F4 , KC_F5   , KC_F6  , KC_INS    ,     KC_NO   , KC_LSFT , KC_LCTL , KC_RALT , KC_LGUI , KC_NO ,
       TO(0) , KC_F11 , KC_F1 , KC_F2   , KC_F3  , LSG(KC_E) ,     KC_NO   , MAC_TOG , KC_NO   , KC_NO   , KC_NO   , KC_NO ,
                                KC_TRNS , KC_F10 , KC_TRNS   ,     KC_TRNS , KC_TRNS , KC_TRNS
 ),
