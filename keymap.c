@@ -1,4 +1,5 @@
 #include QMK_KEYBOARD_H
+#include "animation.h"
 #if __has_include("keymap.h")
     #include "keymap.h"
 #endif
@@ -161,7 +162,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //        ┌───────┬───┬───┬─────┬───┬───┐   ┌─────────┬─────────┬─────────┬─────────┬─────────┬──────┐
 //        │ TO(0) │ # │ @ │  {  │ } │ % │   │ LCTL(c) │ LCTL(v) │ LCTL(x) │ LCTL(x) │ LCTL(z) │ bspc │
 //        ├───────┼───┼───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┼─────────┼──────┤
-//        │  tab  │ ! │ & │  (  │ ) │ = │   │ CW_TOGG │  lsft   │  lctl   │  lalt   │    ;    │  '   │
+//        │  tab  │ ! │ & │  (  │ ) │ = │   │  caps   │  lsft   │  lctl   │  lalt   │    ;    │  '   │
 //        ├───────┼───┼───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┼─────────┼──────┤
 //        │  no   │ ^ │ $ │  [  │ ] │ \ │   │ RCS(c)  │ RCS(v)  │ RCS(x)  │ RCS(x)  │ LCTL(z) │      │
 //        └───────┴───┴───┼─────┼───┼───┤   ├─────────┼─────────┼─────────┼─────────┴─────────┴──────┘
@@ -169,7 +170,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 //                        └─────┴───┴───┘   └─────────┴─────────┴─────────┘
 [1] = LAYOUT_split_3x6_3(
       TO(0)  , KC_HASH , KC_AT   , KC_LCBR , KC_RCBR , KC_PERC      ,     LCTL(KC_C) , LCTL(KC_V) , LCTL(KC_X) , LCTL(KC_X) , LCTL(KC_Z) , KC_BSPC,
-      KC_TAB , KC_EXLM , KC_AMPR , KC_LPRN , KC_RPRN , KC_EQUAL     ,     CW_TOGG    , KC_LSFT    , KC_LCTL    , KC_LALT    , KC_SCLN    , KC_QUOT,
+      KC_TAB , KC_EXLM , KC_AMPR , KC_LPRN , KC_RPRN , KC_EQUAL     ,     KC_CAPS    , KC_LSFT    , KC_LCTL    , KC_LALT    , KC_SCLN    , KC_QUOT,
       KC_NO  , KC_CIRC , KC_DLR  , KC_LBRC , KC_RBRC , KC_BACKSLASH ,     RCS(KC_C)  , RCS(KC_V)  , RCS(KC_X)  , RCS(KC_X)  , LCTL(KC_Z) , KC_TRNS,
                                    KC_TRNS , KC_PIPE , KC_MINS      ,     KC_TRNS    , TO(0)      , KC_TRNS
 ),
@@ -256,6 +257,26 @@ static bool process_tap_or_long_press_key(
     return false;  // Skip default handling.
   }
   return true;  // Continue default handling.
+}
+
+bool caps_word_press_user(uint16_t keycode) {
+    switch (keycode) {
+        // Keycodes that continue Caps Word, with shift applied.
+        case KC_A ... KC_Z:
+        case KC_MINS:
+            add_weak_mods(MOD_BIT(KC_LSFT));  // Apply shift to next key.
+            return true;
+
+        // Keycodes that continue Caps Word, without shifting.
+        case KC_1 ... KC_0:
+        case KC_BSPC:
+        case KC_DEL:
+        case KC_UNDS:
+            return true;
+
+        default:
+            return false;  // Deactivate Caps Word.
+    }
 }
 
 /* macOS MODE START */
@@ -392,7 +413,7 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         // Immediately select the hold action when another key is tapped.
         case LSFT_T(KC_F):
-        case RSFT_T(SFT_J):
+        case RSFT_T(KC_J):
             return true;
         // Do not select the hold action when another key is tapped.
         default:
@@ -410,7 +431,7 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 
 /* advanced settings */
 #    define ANIM_FRAME_DURATION 200  // how long each frame lasts in ms
-#    define ANIM_SIZE           96   // number of bytes in array. If you change sprites, minimize for adequate firmware size. max is 1024
+#    // ANIM_SIZE is defined in animation.h
 
 /* timers */
 uint32_t anim_timer = 0;
@@ -583,6 +604,7 @@ static void print_logo_narrow(void) {
     oled_set_cursor(0, 1);
     oled_write(" wpm", false);
 };
+
 // OLED update logic
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
     if (is_keyboard_master()) {
