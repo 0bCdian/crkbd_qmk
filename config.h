@@ -28,6 +28,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #define QUICK_TAP_TERM 80
 //#define SPLIT_WPM_ENABLE
 // #define SPLIT_USB_DETECT
+// KVMs can take longer than SPLIT_USB_TIMEOUT to connect, leaving both halves as slave
+#define SPLIT_WATCHDOG_ENABLE
 #define OLED_TIMEOUT 50000
 #define OLED_BRIGHTNESS 80
 #define TAPPING_TERM_PER_KEY
